@@ -1,0 +1,18 @@
+[Unit]
+Description=tg-tracker web panel (tracker.shpateil.fun)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/tg-tracker
+EnvironmentFile=/opt/tg-tracker/.env
+ExecStart=/opt/tg-tracker/venv/bin/gunicorn --bind 127.0.0.1:8130 --workers 1 --threads 4 --timeout 30 'web:app'
+Restart=always
+RestartSec=3
+MemoryMax=150M
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

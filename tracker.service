@@ -1,0 +1,18 @@
+[Unit]
+Description=tg-tracker daemon - telethon online tracker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/tg-tracker
+EnvironmentFile=/opt/tg-tracker/.env
+ExecStart=/opt/tg-tracker/venv/bin/python /opt/tg-tracker/daemon.py
+Restart=always
+RestartSec=5
+MemoryMax=250M
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

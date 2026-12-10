@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tracker вход</title>
+<style>
+:root{ --bg:#08080a; --fg:#ededf0; --muted:#8b8b97; --bad:#ff5c5c; --accent:#ff5fd9; --border2:#26262c; --card:#0e0e11; --accent-dim:#a33d8b; }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation;outline:none;-webkit-appearance:none;appearance:none}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,sans-serif}
+#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 0%,#141018 0%,var(--bg) 60%)}
+.login-box{width:100%;max-width:360px;padding:0 24px}
+.login-mark{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:28px}
+.login-mark svg{width:26px;height:26px;stroke:var(--accent)}
+.login-mark span{font-size:19px;font-weight:600;letter-spacing:-.02em}
+#pw{width:100%;padding:14px 15px;background:var(--card);border:1px solid var(--border2);border-radius:11px;outline:none;letter-spacing:.16em;color:var(--fg)}
+#pw:focus{border-color:var(--accent-dim);box-shadow:0 0 0 3px rgba(255,95,217,.09)}
+#pw-btn{width:100%;margin-top:14px;padding:13px;background:var(--accent);color:#000;border-radius:11px;font-weight:600;cursor:pointer;border:none}
+#pw-btn:hover{filter:brightness(1.1)}
+#pw-btn:disabled{opacity:.6;cursor:wait}
+#pw-err{color:var(--bad);font-size:13px;margin-top:10px;text-align:center;height:18px}
+</style>
+</head>
+<body>
+<div id="login">
+  <form class="login-box" id="form">
+    <div class="login-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>tracker</span>
+    </div>
+    <input id="pw" type="password" placeholder="пароль" autocomplete="current-password">
+    <button id="pw-btn" type="submit">войти</button>
+    <div id="pw-err"></div>
+  </form>
+</div>
+<script>
+(function(){
+  var form = document.getElementById('form');
+  var btn = document.getElementById('pw-btn');
+  var err = document.getElementById('pw-err');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    var pw = document.getElementById('pw').value;
+    if (!pw) { err.textContent = 'введи пароль'; return false; }
+    btn.disabled = true;
+    err.textContent = '';
+    fetch('/api/auth', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({password: pw})
+    }).then(function(r){
+      return r.text().then(function(t){
+        var j = {};
+        try { j = JSON.parse(t); } catch(_) {}
+        if (r.ok && j.ok) {
+          // полный редирект с перезагрузкой: cookie уже установлена, / отдаст панель
+          window.location.replace('/');
+          return;
+        }
+        err.textContent = j.error || 'неверный пароль';
+        btn.disabled = false;
+      });
+    }).catch(function(){
+      err.textContent = 'сеть недоступна';
+      btn.disabled = false;
+    });
+    return false;
+  });
+})();
+</script>
+</body>
+</html>
