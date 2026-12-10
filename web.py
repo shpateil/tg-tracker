@@ -106,7 +106,7 @@ def state():
         live = d.execute("SELECT end FROM sessions WHERE tg_id=? AND end IS NULL ORDER BY id DESC LIMIT 1", (uid,)).fetchone()
         agg = d.execute("SELECT COALESCE(SUM(seconds),0) AS total, COUNT(*) AS cnt FROM sessions "
                         "WHERE tg_id=? AND start >= ? AND seconds IS NOT NULL", (uid, week_ago)).fetchone()
-        rows = d.execute("SELECT start, end, seconds FROM sessions WHERE tg_id=? AND start IS NOT NULL ORDER BY id DESC LIMIT 30", (uid,)).fetchall()
+        rows = d.execute("SELECT start, end, seconds FROM sessions WHERE tg_id=? AND start IS NOT NULL ORDER BY id DESC LIMIT 5", (uid,)).fetchall()
         sessions = [{"start": iso_to_kst(r["start"]), "end": iso_to_kst(r["end"]), "dur": fmt_secs(r["seconds"])} for r in rows]
         out.append({
             "tg_id": uid,
